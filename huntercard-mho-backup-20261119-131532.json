@@ -1,0 +1,648 @@
+{
+  "app": "huntercard-mho",
+  "format": 1,
+  "schema": 1,
+  "exportedAt": "2026-11-19T04:15:32.952Z",
+  "profile": {
+    "schema": 1,
+    "tokenLevel": 34,
+    "adventurers": {},
+    "pets": {},
+    "weapons": {},
+    "armors": {},
+    "charms": [],
+    "updatedAt": "2026-11-18T08:50:20.284Z"
+  },
+  "builds": [
+    {
+      "id": "bmwlvpmkugqkkqk",
+      "stamp": {
+        "schema": 1,
+        "game": "1.0.11.3",
+        "data": "2026-11-17",
+        "engine": "0.1.0"
+      },
+      "name": "얼음차액",
+      "author": "",
+      "updatedAt": "2026-11-18T08:49:40.484Z",
+      "adventurer": {
+        "id": "1",
+        "level": 80,
+        "phase": 6,
+        "polish": {
+          "skill": 6,
+          "ultimate": 6,
+          "element": 6,
+          "core": 3,
+          "stat": 0
+        },
+        "gender": "f",
+        "mainRole": 2
+      },
+      "pet": {
+        "id": "320081",
+        "level": 80,
+        "phase": 6,
+        "training": 2
+      },
+      "weapon": {
+        "id": "110001317",
+        "level": 12
+      },
+      "armors": {
+        "head": {
+          "id": "206010401",
+          "level": 12
+        },
+        "body": {
+          "id": "204081002",
+          "level": 12
+        },
+        "arm": {
+          "id": "211001903",
+          "level": 12
+        },
+        "waist": {
+          "id": "209082404",
+          "level": 12
+        },
+        "leg": {
+          "id": "212070105",
+          "level": 12
+        }
+      },
+      "charms": [
+        {
+          "uid": "c6b1h1c4w5v585y0b5e3t4e16",
+          "charmId": "10127500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1012",
+          "mainSel": [
+            "1090",
+            "1090"
+          ],
+          "viceSel": [
+            {
+              "id": "2058",
+              "tier": 2
+            },
+            {
+              "id": "2059",
+              "tier": 3
+            },
+            {
+              "id": "2062",
+              "tier": 2
+            },
+            {
+              "id": "2055",
+              "tier": 3
+            },
+            null
+          ],
+          "core": true
+        },
+        {
+          "uid": "c2m5p5k154w3l2i4w4x5o3l20",
+          "charmId": "10013500",
+          "grade": 4,
+          "level": 1,
+          "suitId": "1010",
+          "mainSel": [
+            "1057",
+            null
+          ],
+          "viceSel": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c571y542o6n0v6c52462m3s1g",
+          "charmId": "10207500",
+          "grade": 4,
+          "level": 1,
+          "suitId": "1010",
+          "mainSel": [
+            "1079",
+            "1084"
+          ],
+          "viceSel": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c6m6k4y30452z3o0g5v5i135l",
+          "charmId": "10216500",
+          "grade": 4,
+          "level": 1,
+          "suitId": "1010",
+          "mainSel": [
+            "1063",
+            "1070"
+          ],
+          "viceSel": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c25015g3x000f4w071k455u3l",
+          "charmId": "10219500",
+          "grade": 4,
+          "level": 1,
+          "suitId": "1010",
+          "mainSel": [
+            "1063",
+            "1063"
+          ],
+          "viceSel": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "core": false
+        }
+      ],
+      "masteryCap": 185,
+      "masteries": [
+        0,
+        1
+      ],
+      "tokenLevel": 32,
+      "statBasis": {
+        "charm": true,
+        "token": true
+      }
+    },
+    {
+      "id": "bmwk15gug4eo4e1",
+      "stamp": {
+        "schema": 1,
+        "game": "1.0.11.3",
+        "data": "2026-11-13",
+        "engine": "0.1.0"
+      },
+      "name": "미도리 세팅 (불)",
+      "author": "",
+      "updatedAt": "2026-11-17T01:45:03.112Z",
+      "adventurer": {
+        "id": "102002",
+        "level": 80,
+        "phase": 6,
+        "polish": {
+          "skill": 8,
+          "ultimate": 7,
+          "element": 7,
+          "core": 4,
+          "stat": 5
+        }
+      },
+      "pet": {
+        "id": "320037",
+        "level": 80,
+        "phase": 6,
+        "training": 2
+      },
+      "weapon": {
+        "id": "101090911",
+        "level": 14,
+        "awaken": [
+          "102405",
+          "100605",
+          "8025306",
+          "8025312",
+          "101903"
+        ]
+      },
+      "armors": {
+        "head": {
+          "id": "211001901",
+          "level": 12
+        },
+        "body": {
+          "id": "208001502",
+          "level": 12
+        },
+        "arm": {
+          "id": "201000103",
+          "level": 12
+        },
+        "waist": {
+          "id": "203000704",
+          "level": 12
+        },
+        "leg": {
+          "id": "211001905",
+          "level": 12
+        }
+      },
+      "charms": [
+        {
+          "uid": "c6b1h1c4w5v585y0b5e3t4e16",
+          "charmId": "10127500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1012",
+          "mainSel": [
+            "1090",
+            "1090"
+          ],
+          "viceSel": [
+            {
+              "id": "2058",
+              "tier": 2
+            },
+            {
+              "id": "2059",
+              "tier": 3
+            },
+            {
+              "id": "2062",
+              "tier": 2
+            },
+            {
+              "id": "2055",
+              "tier": 3
+            },
+            null
+          ],
+          "core": true
+        },
+        {
+          "uid": "c3y51324w3c17584a0g510308",
+          "charmId": "10128500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1090",
+            "1090"
+          ],
+          "viceSel": [
+            {
+              "id": "2064",
+              "tier": 2
+            },
+            {
+              "id": "2064",
+              "tier": 2
+            },
+            {
+              "id": "2064",
+              "tier": 1
+            },
+            {
+              "id": "2059",
+              "tier": 2
+            },
+            {
+              "id": "2055",
+              "tier": 3
+            }
+          ],
+          "core": false
+        },
+        {
+          "uid": "c1i5z650s6v510t5m5c714d6m",
+          "charmId": "10008500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1083",
+            "1076"
+          ],
+          "viceSel": [
+            {
+              "id": "2056",
+              "tier": 3
+            },
+            {
+              "id": "2070",
+              "tier": 2
+            },
+            {
+              "id": "2064",
+              "tier": 3
+            },
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c1k21655b4e3u0w3v4u1n403d",
+          "charmId": "10204500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1079",
+            "1072"
+          ],
+          "viceSel": [
+            {
+              "id": "2066",
+              "tier": 3
+            },
+            {
+              "id": "2056",
+              "tier": 1
+            },
+            null,
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c3a6c5s314j5p1w0y1o2f125f",
+          "charmId": "10220500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1065",
+            "1084"
+          ],
+          "viceSel": [
+            {
+              "id": "2059",
+              "tier": 1
+            },
+            {
+              "id": "2058",
+              "tier": 2
+            },
+            {
+              "id": "2061",
+              "tier": 3
+            },
+            null,
+            null
+          ],
+          "core": false
+        }
+      ],
+      "masteryCap": 185,
+      "masteries": [
+        0,
+        1,
+        2,
+        3,
+        7,
+        8,
+        4
+      ],
+      "tokenLevel": 32,
+      "statBasis": {
+        "charm": true,
+        "token": true
+      }
+    },
+    {
+      "id": "bmwk0hj63jqb7pz",
+      "stamp": {
+        "schema": 1,
+        "game": "1.0.11.3",
+        "data": "2026-11-13",
+        "engine": "0.1.0"
+      },
+      "name": "미도리 세팅 (범용)",
+      "author": "",
+      "updatedAt": "2026-11-17T01:45:36.423Z",
+      "adventurer": {
+        "id": "102002",
+        "level": 80,
+        "phase": 6,
+        "polish": {
+          "skill": 8,
+          "ultimate": 7,
+          "element": 7,
+          "core": 4,
+          "stat": 5
+        }
+      },
+      "pet": {
+        "id": "320037",
+        "level": 80,
+        "phase": 6,
+        "training": 2
+      },
+      "weapon": {
+        "id": "101090911",
+        "level": 14,
+        "awaken": [
+          "102405",
+          "100605",
+          "8025306",
+          "8025312",
+          "101903"
+        ]
+      },
+      "armors": {
+        "head": {
+          "id": "203010801",
+          "level": 12
+        },
+        "body": {
+          "id": "210001302",
+          "level": 12
+        },
+        "arm": {
+          "id": "207000803",
+          "level": 12
+        },
+        "waist": {
+          "id": "207000804",
+          "level": 12
+        },
+        "leg": {
+          "id": "211001905",
+          "level": 12
+        }
+      },
+      "charms": [
+        {
+          "uid": "c6b1h1c4w5v585y0b5e3t4e16",
+          "charmId": "10127500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1012",
+          "mainSel": [
+            "1090",
+            "1090"
+          ],
+          "viceSel": [
+            {
+              "id": "2058",
+              "tier": 2
+            },
+            {
+              "id": "2059",
+              "tier": 3
+            },
+            {
+              "id": "2062",
+              "tier": 2
+            },
+            {
+              "id": "2055",
+              "tier": 3
+            },
+            null
+          ],
+          "core": true
+        },
+        {
+          "uid": "c3y51324w3c17584a0g510308",
+          "charmId": "10128500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1090",
+            "1090"
+          ],
+          "viceSel": [
+            {
+              "id": "2064",
+              "tier": 2
+            },
+            {
+              "id": "2064",
+              "tier": 2
+            },
+            {
+              "id": "2064",
+              "tier": 1
+            },
+            {
+              "id": "2059",
+              "tier": 2
+            },
+            {
+              "id": "2055",
+              "tier": 3
+            }
+          ],
+          "core": false
+        },
+        {
+          "uid": "c1i5z650s6v510t5m5c714d6m",
+          "charmId": "10008500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1083",
+            "1076"
+          ],
+          "viceSel": [
+            {
+              "id": "2056",
+              "tier": 3
+            },
+            {
+              "id": "2070",
+              "tier": 2
+            },
+            {
+              "id": "2064",
+              "tier": 3
+            },
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c1k21655b4e3u0w3v4u1n403d",
+          "charmId": "10204500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1079",
+            "1072"
+          ],
+          "viceSel": [
+            {
+              "id": "2066",
+              "tier": 3
+            },
+            {
+              "id": "2056",
+              "tier": 1
+            },
+            null,
+            null,
+            null
+          ],
+          "core": false
+        },
+        {
+          "uid": "c3a6c5s314j5p1w0y1o2f125f",
+          "charmId": "10220500",
+          "grade": 4,
+          "level": 10,
+          "suitId": "1001",
+          "mainSel": [
+            "1065",
+            "1084"
+          ],
+          "viceSel": [
+            {
+              "id": "2059",
+              "tier": 1
+            },
+            {
+              "id": "2058",
+              "tier": 2
+            },
+            {
+              "id": "2061",
+              "tier": 3
+            },
+            null,
+            null
+          ],
+          "core": false
+        }
+      ],
+      "masteryCap": 185,
+      "masteries": [
+        0,
+        1,
+        2,
+        3,
+        7,
+        8,
+        4
+      ],
+      "tokenLevel": 32,
+      "statBasis": {
+        "charm": true,
+        "token": true
+      }
+    }
+  ],
+  "parties": []
+}
