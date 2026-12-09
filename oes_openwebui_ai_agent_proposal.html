@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open WebUI 기반 OES 운영 AI Agent 구축 제안</title>
+<style>
+:root{
+ --bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#29415d;
+ --text:#eef5ff;--muted:#a8bad0;--cyan:#62d7e8;--blue:#7aa8ff;
+ --green:#72d6a0;--amber:#ffca75;--red:#ff8c91;--purple:#b8a0ff;
+ --shadow:0 22px 70px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Pretendard","Noto Sans KR",system-ui,sans-serif}
+body{overflow:hidden}
+.deck{height:100%;width:100%;position:relative}
+.slide{
+ display:none;position:absolute;inset:0;padding:5.2vh 6.2vw 7.5vh;
+ overflow:auto;background:
+ radial-gradient(ellipse at 90% 5%,rgba(98,215,232,.09),transparent 35%),
+ radial-gradient(ellipse at 5% 100%,rgba(122,168,255,.08),transparent 35%),var(--bg)
+}
+.slide.active{display:flex;flex-direction:column;animation:appear .32s ease}
+@keyframes appear{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:clamp(11px,.9vw,14px);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:1.4vh}
+h1{font-size:clamp(36px,5.3vw,76px);line-height:1.12;letter-spacing:-.045em;margin:0 0 2.3vh}
+h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.035em;margin:0 0 1.1vh}
+h3{font-size:clamp(17px,1.55vw,23px);margin:0 0 1vh}
+p{color:var(--muted);font-size:clamp(14px,1.2vw,18px);line-height:1.65;margin:.5vh 0}
+.lead{font-size:clamp(18px,1.7vw,25px);max-width:980px;color:#d4e3f5;line-height:1.55}
+.sub{font-size:clamp(12px,.95vw,15px);color:var(--muted)}
+.accent{color:var(--cyan)}.green{color:var(--green)}.amber{color:var(--amber)}.purple{color:var(--purple)}
+.rule{height:1px;background:linear-gradient(90deg,var(--cyan),transparent);margin:2vh 0 2.5vh}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:linear-gradient(145deg,rgba(20,36,58,.96),rgba(13,26,43,.96));border:1px solid var(--line);border-radius:18px;padding:clamp(14px,1.5vw,22px);box-shadow:var(--shadow)}
+.card p{font-size:clamp(12px,1.03vw,15px)}
+.card ul{padding-left:1.15em;margin:.7em 0 0;color:#d2deed;line-height:1.65;font-size:clamp(12px,1vw,15px)}
+.tag{display:inline-flex;padding:5px 9px;border:1px solid #41617f;border-radius:999px;color:var(--cyan);font-size:11px;font-weight:750;letter-spacing:.04em;margin-bottom:10px}
+.big{font-size:clamp(30px,3.5vw,52px);font-weight:850;letter-spacing:-.04em}
+.metric{font-size:clamp(23px,2.6vw,38px);font-weight:850;color:var(--cyan)}
+.muted{color:var(--muted)}
+.callout{border-left:3px solid var(--cyan);padding:12px 17px;background:rgba(98,215,232,.07);border-radius:0 12px 12px 0;color:#d9e8f7;font-size:clamp(13px,1.1vw,17px);line-height:1.6}
+.pill{display:inline-block;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;background:#1a344b;color:#a8eaf2}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.node{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;position:relative}
+.node strong{display:block;font-size:clamp(13px,1.15vw,17px);margin-bottom:6px}
+.node span{display:block;color:var(--muted);font-size:clamp(10px,.85vw,13px);line-height:1.5}
+.arrow{align-self:center;color:var(--cyan);font-size:22px;font-weight:900}
+.stack{display:flex;flex-direction:column;gap:9px}
+.layer{padding:13px 16px;border:1px solid var(--line);background:rgba(20,36,58,.8);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.layer b{font-size:clamp(13px,1.1vw,16px)}
+.layer small{color:var(--muted);font-size:clamp(10px,.85vw,13px);text-align:right}
+table{border-collapse:collapse;width:100%;font-size:clamp(11px,.98vw,14px);line-height:1.5}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:#aeeaf2;background:rgba(98,215,232,.06);font-weight:800}
+td{color:#d6e2ef}
+tr:last-child td{border-bottom:0}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.step{border-top:3px solid var(--cyan);padding:12px;background:rgba(20,36,58,.8);border-radius:0 0 12px 12px}
+.step b{display:block;margin-bottom:6px;font-size:clamp(12px,1vw,15px)}
+.step p{font-size:clamp(10px,.85vw,13px);margin:0}
+.smallnote{font-size:11px;color:#8fa5bd;line-height:1.5}
+.footer{position:absolute;bottom:2.5vh;left:6.2vw;right:6.2vw;display:flex;justify-content:space-between;color:#7088a3;font-size:11px;pointer-events:none}
+.nav{position:fixed;bottom:2vh;right:3vw;display:flex;gap:8px;align-items:center;z-index:20}
+.nav button{background:#14263c;border:1px solid #35516e;color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:750}
+.nav button:hover{border-color:var(--cyan);color:var(--cyan)}
+#counter{font-size:12px;color:var(--muted);min-width:55px;text-align:center}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--cyan);width:0;z-index:30;transition:width .25s}
+.diagram{display:grid;grid-template-columns:1.05fr 1.8fr 1.05fr;gap:14px;align-items:center}
+.dbox{border:1px solid var(--line);background:rgba(16,29,48,.88);border-radius:15px;padding:15px;text-align:center}
+.dbox h3{font-size:clamp(14px,1.15vw,17px)}
+.dbox p{font-size:clamp(10px,.86vw,13px)}
+.dcenter{display:flex;flex-direction:column;gap:9px}
+.drow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dmini{border:1px solid #31506e;border-radius:10px;padding:11px 6px;text-align:center;background:#10243a}
+.dmini b{display:block;font-size:clamp(11px,.9vw,14px)}
+.dmini span{font-size:10px;color:var(--muted)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(98,215,232,0)}50%{box-shadow:0 0 0 7px rgba(98,215,232,.08)}}
+.route{display:flex;flex-direction:column;gap:8px}
+.routeitem{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+.num{height:30px;width:30px;border-radius:50%;display:grid;place-items:center;background:#16394c;color:var(--cyan);font-weight:900}
+.routeitem div:last-child{border-bottom:1px solid var(--line);padding-bottom:8px}
+.routeitem b{font-size:clamp(12px,1vw,15px)}
+.routeitem p{font-size:clamp(10px,.86vw,13px);margin:3px 0}
+@media(max-width:760px){
+ .slide{padding:4vh 5vw 10vh}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .diagram{grid-template-columns:1fr}.timeline{grid-template-columns:1fr 1fr}
+ .flow{flex-direction:column}.arrow{transform:rotate(90deg)}
+ .footer{left:5vw;right:5vw}.nav{right:3vw;bottom:1vh}
+}
+@media print{
+ body{overflow:visible;background:white;color:#111}
+ .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;background:#08111f!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .nav,.progress{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<section class="slide active">
+ <div class="kicker">OES OPERATIONS · AI AGENT PROPOSAL</div>
+ <div style="margin-top:8vh;max-width:1050px">
+  <div class="tag">2027 과제 제안</div>
+  <h1>Open WebUI 기반<br><span class="accent">OES 운영 AI Agent</span> 구축</h1>
+  <p class="lead">운영 정보 조회부터 장애 분석, 데이터 관리, 현업 문의와 개발 업무 연결까지.<br>하나의 대화형 업무 창구에서 운영 의사결정의 속도와 신뢰성을 높입니다.</p>
+  <div class="rule"></div>
+  <div class="flow" style="max-width:850px">
+   <div class="node"><strong>통합 조회</strong><span>운영 시스템·데이터·코드</span></div><div class="arrow">→</div>
+   <div class="node"><strong>근거 기반 분석</strong><span>절차·검증·재확인</span></div><div class="arrow">→</div>
+   <div class="node"><strong>업무 연결</strong><span>관리자 판단·개발자 배정</span></div>
+  </div>
+ </div>
+ <div class="footer"><span>OES 운영 업무 AI Agent 구축 제안</span><span>01</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">01 · WHY NOW</div>
+ <h2>운영 정보는 여러 시스템에 흩어져 있고,<br><span class="accent">문의와 조치는 사람을 거쳐 전달됩니다.</span></h2>
+ <p class="lead">담당자가 시스템별 화면과 로그를 오가며 정보를 모으고, 현업 문의를 분석해 개발 필요성을 판단하는 데 시간이 소요됩니다.</p>
+ <div class="grid g3" style="margin-top:3vh">
+  <div class="card"><div class="metric">01</div><h3>정보 분산</h3><p>Kubernetes, Spark, Trino, Iceberg, Oracle, Prometheus, GitLab에 운영 정보가 분산.</p></div>
+  <div class="card"><div class="metric">02</div><h3>반복 확인</h3><p>Pod 상태, 로그, 적재 최신성, 리소스 현황 등 유사한 점검을 반복 수행.</p></div>
+  <div class="card"><div class="metric">03</div><h3>업무 전달 단절</h3><p>현업 문의가 분석·개발 업무로 전환되는 과정에서 맥락과 진행 상태를 별도로 전달.</p></div>
+ </div>
+ <div class="callout" style="margin-top:3vh">목표: 운영 정보를 한곳에서 조회하고, 근거를 갖춘 분석을 제공하며, 필요한 후속 업무까지 연결하는 공통 업무 플랫폼을 구축합니다.</div>
+ <div class="footer"><span>현황 및 추진 배경</span><span>02</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">02 · VISION</div>
+ <h2>운영 담당자만을 위한 도구가 아닌<br><span class="accent">서비스 관계자 모두의 OES 지식 창구</span></h2>
+ <div class="grid g2" style="margin-top:3vh">
+  <div class="card">
+   <span class="tag">일반 사용자</span><h3>프로젝트 이해와 현황 파악</h3>
+   <ul><li>프로젝트 개요와 시스템 아키텍처 질의</li><li>서비스 구성 및 데이터 흐름 확인</li><li>Pod 배치, 리소스 요청량·사용량 확인</li><li>테이블·데이터 구조와 운영 스펙 조회</li><li>담당 서비스와 관련된 일반 문의</li></ul>
+  </div>
+  <div class="card">
+   <span class="tag" style="color:var(--amber);border-color:#775a32">운영·하이닉스 관리자</span><h3>운영 분석과 관리 업무</h3>
+   <ul><li>설비·장비별 로그 및 데이터 분석</li><li>Spark·Kubernetes 장애 원인 분석</li><li>Iceberg 테이블 DDL 및 설정 확인·관리</li><li>운영 점검과 장애 보고서 작성</li><li>현업 문의 검토 및 개발 업무 배정</li></ul>
+  </div>
+ </div>
+ <p class="smallnote" style="margin-top:2vh">권한은 LDAP 그룹과 Open WebUI 권한, Tool 내부의 서버 측 권한 검증을 함께 적용합니다. Oracle 데이터 변경은 DBA 통제 범위로 두고, 본 Agent는 승인된 조회 권한만 사용합니다.</p>
+ <div class="footer"><span>서비스 비전</span><span>03</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">03 · PLATFORM ARCHITECTURE</div>
+ <h2>별도 Agent 서버 없이 <span class="accent">Open WebUI 중심</span>으로 구성</h2>
+ <p>로그인, 대화, 모델 연결, 업무 지침, 실행 도구와 실행 흐름을 Open WebUI에 모읍니다.</p>
+ <div class="diagram" style="margin-top:3vh;flex:1">
+  <div class="dbox">
+   <h3>사용자</h3><p>일반 사용자<br>운영·하이닉스 관리자<br>개발자</p>
+   <div class="pill">LDAP 로그인</div>
+  </div>
+  <div class="dcenter">
+   <div class="dbox pulse"><h3 class="accent">Open WebUI</h3><p>사용자·그룹·채팅·모델·권한 관리</p></div>
+   <div class="drow">
+    <div class="dmini"><b>Skills</b><span>업무 지침</span></div>
+    <div class="dmini"><b>Pipe</b><span>실행 흐름 통제</span></div>
+    <div class="dmini"><b>Tools</b><span>시스템 연동</span></div>
+   </div>
+   <div class="dbox"><h3>Harness / 검증 루프</h3><p>단계 관리 · 성공 조건 · 근거 확인 · 재시도 제한 · 결과 판정</p></div>
+  </div>
+  <div class="dbox">
+   <h3>사내 LLM API</h3><p>DeepSeek 등 승인 모델</p><div class="pill">개인별 Token</div><p style="margin-top:10px">사용자별 사용량·예산 관리 연계</p>
+  </div>
+ </div>
+ <div class="callout" style="margin-top:2vh">초기에는 Open WebUI 내부 확장으로 구현하고, 독립 배포가 필요한 구성요소가 생길 때만 별도 서비스 분리를 검토합니다.</div>
+ <div class="footer"><span>목표 아키텍처 개념도</span><span>04</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">04 · SYSTEM INTEGRATION</div>
+ <h2>운영에 필요한 정보를 <span class="accent">한 번의 질문으로 연결</span></h2>
+ <div class="grid g3" style="margin-top:3vh">
+  <div class="card"><span class="tag">Kubernetes</span><h3>실행 상태</h3><p>Namespace·Pod·Deployment·Event·Container Log·재시작 횟수·리소스 현황</p></div>
+  <div class="card"><span class="tag">Spark / Prometheus</span><h3>처리 및 성능</h3><p>Spark 애플리케이션 상태, 실행 로그, CPU·Memory·처리량·지연 지표</p></div>
+  <div class="card"><span class="tag">Trino / Iceberg</span><h3>데이터 적재</h3><p>테이블 조회, 최신 적재 시각, 건수, 파티션, DDL 및 테이블 설정</p></div>
+  <div class="card"><span class="tag">Oracle</span><h3>업무 데이터</h3><p>DBA가 허용한 범위의 읽기 전용 조회. 변경·관리 작업은 수행하지 않음.</p></div>
+  <div class="card"><span class="tag">GitLab</span><h3>소스코드 이해</h3><p>Repository·파일·설정·변경 이력 검색 및 읽기 전용 코드 분석</p></div>
+  <div class="card"><span class="tag">Cube Messenger</span><h3>운영 알림</h3><p>점검 결과와 장애 분석 요약 전달. 발송 대상과 메시지 정책 통제</p></div>
+ </div>
+ <div class="callout" style="margin-top:2.5vh">예시 질문: “특정 FAB의 OES 적재가 지연돼. 관련 Pod 로그와 Event, Prometheus 지표, Iceberg 최신 적재 시각을 함께 확인해 원인을 정리해 줘.”</div>
+ <div class="footer"><span>연계 시스템 및 활용 범위</span><span>05</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">05 · IDENTITY & ACCESS</div>
+ <h2>LDAP 기반 <span class="accent">사용자 식별과 권한 차등화</span></h2>
+ <p>누가 접속했는지에 따라 볼 수 있는 정보와 실행할 수 있는 작업을 구분합니다.</p>
+ <div class="flow" style="margin:3vh 0 2vh">
+  <div class="node"><strong>사내 LDAP</strong><span>계정·그룹 인증</span></div><div class="arrow">→</div>
+  <div class="node"><strong>Open WebUI</strong><span>사용자·그룹 매핑</span></div><div class="arrow">→</div>
+  <div class="node"><strong>Tool 권한 검증</strong><span>서버 측 권한·시스템 RBAC</span></div>
+ </div>
+ <table>
+  <thead><tr><th>사용자 구분</th><th>허용 기능</th><th>제한 사항</th></tr></thead>
+  <tbody>
+   <tr><td><b>일반 사용자</b><br><span class="smallnote">타 서비스 담당자 등</span></td><td>프로젝트 개요·아키텍처·데이터 구조·Pod 구성·리소스 현황 등 조회</td><td>장비 로그 상세 분석, Iceberg 변경, 운영 작업, Tool 관리 제한</td></tr>
+   <tr><td><b>운영·하이닉스 관리자</b></td><td>일반 조회 + 설비 로그·데이터 분석, Iceberg DDL/설정 관리, 운영 점검, 업무 배정</td><td>Oracle 변경은 불가. 위험 작업은 별도 승인·제한</td></tr>
+   <tr><td><b>시스템 관리자</b></td><td>Open WebUI 설정, LDAP·모델·그룹·Tool·Skill 관리</td><td>업무상 운영 권한과 플랫폼 관리 권한은 분리</td></tr>
+   <tr><td><b>개발자</b></td><td>본인 배정 업무·요청 맥락·분석 결과·업무 상태 확인 및 갱신</td><td>운영 시스템 쓰기 작업은 별도 권한 없이는 불가</td></tr>
+  </tbody>
+ </table>
+ <p class="smallnote" style="margin-top:1.5vh">권한은 화면에서 기능을 숨기는 것으로 끝내지 않고 Tool 내부 사용자 확인과 Kubernetes·DB 계정의 최소 권한으로 강제합니다. Open WebUI의 그룹 권한은 허용 권한이 누적되는 구조이므로 그룹 설계를 주의해야 합니다.</p>
+ <div class="footer"><span>접근 통제 설계</span><span>06</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">06 · PERSONAL LLM USAGE</div>
+ <h2>각 사용자가 <span class="accent">자신의 LLM API Token</span>으로 이용</h2>
+ <div class="grid g2" style="margin-top:3vh">
+  <div class="card">
+   <h3>사용자별 호출 흐름</h3>
+   <div class="route">
+    <div class="routeitem"><div class="num">1</div><div><b>LDAP 로그인</b><p>Open WebUI가 사내 사용자 ID를 식별</p></div></div>
+    <div class="routeitem"><div class="num">2</div><div><b>LLM Gateway 전달</b><p>신뢰된 사용자 식별 정보를 인증된 경로로 전달</p></div></div>
+    <div class="routeitem"><div class="num">3</div><div><b>개인 Token 매핑</b><p>Gateway가 사용자별 토큰·예산·사용량 적용</p></div></div>
+    <div class="routeitem"><div class="num">4</div><div><b>모델 응답</b><p>개인별 사용량과 비용을 구분해 집계</p></div></div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>기대 효과</h3>
+   <ul><li>개인별 API 사용량 및 월 예산 추적</li><li>공용 토큰 사용으로 인한 비용 귀속 문제 완화</li><li>사용자·부서별 사용 현황 분석</li><li>퇴사·이동 등 계정 변경 시 토큰 관리 일원화</li></ul>
+   <div class="callout" style="margin-top:2vh">구현 전제: Open WebUI의 사용자 정보 전달 설정과 사내 LLM Gateway의 사용자별 토큰 매핑 기능을 연동해야 합니다. LDAP 로그인만으로 개인 토큰이 자동 적용되는 것은 아닙니다.</div>
+  </div>
+ </div>
+ <div class="footer"><span>LLM 비용·사용량 관리</span><span>07</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">07 · TRUST & RELIABILITY</div>
+ <h2>환각을 줄이는 핵심은 <span class="accent">답변 생성보다 검증 가능한 절차</span></h2>
+ <p class="lead">Harness Engineering: Agent가 수행할 작업의 단계·제약·성공 조건을 설계하고, 결과가 조건을 만족하는지 확인하는 접근.</p>
+ <div class="grid g3" style="margin-top:2.5vh">
+  <div class="card"><span class="tag">Skill</span><h3>무엇을 어떻게 할지</h3><p>장애 분석 절차, 조회 순서, 보고서 형식, 금지 사항을 재사용 가능한 업무 지침으로 정의.</p></div>
+  <div class="card"><span class="tag">Pipe / Harness</span><h3>절차를 지키는지</h3><p>필수 단계, 순서, 재시도 횟수, timeout, 종료 조건, 실패 시 중단을 코드로 통제.</p></div>
+  <div class="card"><span class="tag">Tool Validation</span><h3>근거가 있는지</h3><p>실제 조회 결과, 시각, 대상, 상태 코드, 데이터 범위를 확인하고 근거 없는 결론을 제한.</p></div>
+ </div>
+ <div class="callout" style="margin-top:2.5vh"><b>설계 원칙:</b> LLM에게 “정확히 답하라”고 지시하는 데 그치지 않습니다. 필수 데이터를 확인하지 못했거나 성공 조건이 충족되지 않으면 원인 확정 대신 “분석 미완료” 또는 “추가 확인 필요”로 보고합니다.</div>
+ <p class="smallnote" style="margin-top:1.5vh">LLM의 환각을 완전히 제거할 수는 없습니다. 검증 가능한 데이터와 명시적 실패 처리를 통해 잘못된 단정 가능성을 낮추고, 결과의 추적 가능성을 높이는 것이 목표입니다.</p>
+ <div class="footer"><span>Harness Engineering 기반 신뢰성 확보</span><span>08</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">08 · CONTROLLED ANALYSIS LOOP</div>
+ <h2>분석이 끝났다는 판단에도 <span class="accent">성공 조건</span>을 둡니다</h2>
+ <div class="timeline" style="margin-top:3vh">
+  <div class="step"><b>① 요청 구체화</b><p>FAB·설비·시간 범위·증상 식별</p></div>
+  <div class="step"><b>② 필수 정보 수집</b><p>Pod·Event·로그·메트릭·데이터 조회</p></div>
+  <div class="step"><b>③ 결과 검증</b><p>대상·시간·조회 성공·데이터 누락 확인</p></div>
+  <div class="step"><b>④ 부족한 정보 보완</b><p>허용 횟수 내 재조회, 초과 시 중단</p></div>
+  <div class="step"><b>⑤ 결과 판정</b><p>근거·추정 구분 후 보고</p></div>
+ </div>
+ <div class="grid g2" style="margin-top:3vh">
+  <div class="card">
+   <h3 class="green">성공 조건 예시</h3>
+   <ul><li>분석 대상과 시간 범위가 특정됨</li><li>필수 로그·이벤트 조회가 완료됨</li><li>데이터 적재 상태를 실제 조회로 확인</li><li>주요 결론마다 근거가 연결됨</li><li>미확인 항목과 한계를 명시함</li></ul>
+  </div>
+  <div class="card">
+   <h3 class="amber">실패·중단 조건 예시</h3>
+   <ul><li>권한 부족 또는 API 연결 실패</li><li>필수 데이터 누락·시간 범위 불일치</li><li>재시도 횟수 또는 실행 시간 초과</li><li>서로 모순되는 근거가 해소되지 않음</li><li>쓰기 작업 또는 권한 밖 요청 감지</li></ul>
+  </div>
+ </div>
+ <div class="callout" style="margin-top:2vh">예시: “원인 확정”은 관련 로그와 데이터 근거가 확인된 경우에만 허용. 그렇지 않으면 “가능성 높은 원인 후보”로 구분해 제시.</div>
+ <div class="footer"><span>검증 루프 예시</span><span>09</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">09 · OPERATIONAL USE CASES</div>
+ <h2>운영자가 자연어로 요청하는 <span class="accent">실제 업무 시나리오</span></h2>
+ <div class="grid g2" style="margin-top:2.5vh">
+  <div class="card"><span class="tag">정기 점검</span><h3>일일 운영 점검</h3><p>Kafka·Spark·Kubernetes 상태와 Iceberg 최신 적재 시각을 확인하고 이상 항목만 요약해 담당 채널로 보고.</p></div>
+  <div class="card"><span class="tag">장애 분석</span><h3>설비·장비 로그 분석</h3><p>대상 설비의 로그와 이벤트, 리소스 지표, 관련 데이터 및 소스코드를 연결해 원인 후보와 영향 범위를 제시.</p></div>
+  <div class="card"><span class="tag">데이터 관리</span><h3>Iceberg 테이블 관리</h3><p>테이블 DDL·속성·파티션·스냅샷 등 운영 정보를 확인하고 허용된 범위에서 설정 변경을 지원.</p></div>
+  <div class="card"><span class="tag">지식 조회</span><h3>프로젝트·아키텍처 질의</h3><p>서비스 구성, 데이터 흐름, 배포 구성, 리소스 사양 등 문서와 실제 시스템 정보를 함께 조회.</p></div>
+ </div>
+ <p class="smallnote" style="margin-top:2vh">Oracle은 DBA 관리 체계를 유지하며 승인된 읽기 전용 조회만 제공. Iceberg 변경 작업은 허용 대상·명령·영향 범위를 제한하고 감사 로그를 남기는 방식으로 단계적 적용.</p>
+ <div class="footer"><span>주요 활용 시나리오</span><span>10</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">10 · WORK INTAKE & ASSIGNMENT</div>
+ <h2>현업 문의를 <span class="accent">개발 업무로 자연스럽게 연결</span></h2>
+ <p>관리자가 문의를 파악하는 과정에서 코드 변경이 필요하다고 판단되면, AI가 업무 배정을 먼저 제안합니다.</p>
+ <div class="flow" style="margin:3vh 0 2vh">
+  <div class="node"><strong>현업 문의</strong><span>데이터·기능·장애 질문</span></div><div class="arrow">→</div>
+  <div class="node"><strong>관리자 + AI 분석</strong><span>문서·로그·데이터·코드 확인</span></div><div class="arrow">→</div>
+  <div class="node pulse"><strong>업무 배정 제안</strong><span>변경 필요 사항과 근거 정리</span></div><div class="arrow">→</div>
+  <div class="node"><strong>관리자 승인</strong><span>채팅에서 배정 확정</span></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h3>관리자에게 보이는 제안</h3><p>“코드 변경이 필요한 것으로 보입니다. 다음 내용을 개발 업무로 등록하고 담당자에게 배정할까요?”</p><ul><li>요청 배경과 현업 문의</li><li>분석한 코드 위치·변경 필요 사항</li><li>기대 결과와 완료 조건</li><li>추천 담당자 및 우선순위</li></ul></div>
+  <div class="card"><h3>승인 후 업무 등록</h3><p>관리자가 승인하면 Open WebUI 업무 목록에 저장하고 개발자에게 배정합니다.</p><ul><li>업무 ID·담당자·기한·상태</li><li>요청 원문과 분석 결과 연결</li><li>개발자 로그인 시 할 일 표시</li><li>진행 상태를 관리자에게 공유</li></ul></div>
+ </div>
+ <div class="footer"><span>현업 문의 → 개발 업무 전환</span><span>11</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">11 · TASK VISIBILITY</div>
+ <h2>관리자는 전체를, 개발자는 <span class="accent">내 업무를</span> 확인</h2>
+ <div class="grid g2" style="margin-top:3vh">
+  <div class="card">
+   <span class="tag">관리자 관점</span><h3>업무 현황 보드</h3>
+   <div class="grid g3" style="gap:7px;margin-top:14px">
+    <div class="dbox"><div class="metric">04</div><p>TO DO</p></div>
+    <div class="dbox"><div class="metric amber">03</div><p>진행 중</p></div>
+    <div class="dbox"><div class="metric green">08</div><p>완료</p></div>
+   </div>
+   <ul><li>담당자별 업무량과 진행 상황</li><li>우선순위·요청 부서·기한</li><li>지연·미착수 업무 파악</li><li>현업 문의에서 업무까지 이력 추적</li></ul>
+  </div>
+  <div class="card">
+   <span class="tag">개발자 관점</span><h3>개인 업무함</h3>
+   <div class="layer"><b>TO DO · OES 적재 예외 처리 개선</b><small>높음 · 요청 배경 보기</small></div>
+   <div class="layer"><b>진행 중 · Iceberg 설정 검토</b><small>진행 상태 갱신</small></div>
+   <div class="layer"><b>검토 요청 · 장애 원인 분석 보완</b><small>관리자 피드백</small></div>
+   <ul><li>로그인 시 배정된 업무 확인</li><li>요청 배경·분석 근거·완료 조건 확인</li><li>진행 상태 및 예상 일정 갱신</li><li>개발 및 코드 변경은 기존 개발 절차에서 수행</li></ul>
+  </div>
+ </div>
+ <div class="callout" style="margin-top:2vh">업무 저장은 Open WebUI 내부 DB를 활용하는 확장 설계로 시작합니다. 업무 관리가 기본 내장된 기능은 아니므로, 사용자 간 공유·동시 수정·백업·업그레이드 호환성을 검증한 뒤 적용합니다.</div>
+ <div class="footer"><span>업무 가시성 및 이력 관리</span><span>12</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">12 · DATA & CHANGE GOVERNANCE</div>
+ <h2>조회와 변경을 구분하고, <span class="accent">변경 권한은 좁게 부여</span></h2>
+ <table style="margin-top:2vh">
+  <thead><tr><th>대상</th><th>일반 사용자</th><th>운영·하이닉스 관리자</th><th>통제 원칙</th></tr></thead>
+  <tbody>
+   <tr><td>Kubernetes</td><td>상태·리소스 조회</td><td>허용된 운영 작업</td><td>Namespace·Resource·Verb 제한, ServiceAccount 분리</td></tr>
+   <tr><td>Trino / Iceberg</td><td>승인된 조회</td><td>조회 + 허용된 테이블 DDL·설정 관리</td><td>SQL allowlist, 대상 테이블 제한, 변경 전 영향 확인</td></tr>
+   <tr><td>Oracle</td><td>승인된 조회</td><td>승인된 조회</td><td>DBA 관리, 읽기 전용 계정, DB 권한으로 강제</td></tr>
+   <tr><td>GitLab</td><td>제한된 프로젝트 정보</td><td>Repository 읽기·코드 분석</td><td>읽기 전용 Token, 프로젝트 allowlist</td></tr>
+   <tr><td>Open WebUI</td><td>채팅·허용된 리소스 사용</td><td>운영 기능 사용</td><td>시스템 설정·Tool 코드 관리는 지정 관리자만</td></tr>
+  </tbody>
+ </table>
+ <div class="callout" style="margin-top:2.5vh">중요: UI에서 버튼을 감추는 것은 보안 통제가 아닙니다. Tool 서버 측 권한 검사와 각 시스템의 최소 권한 계정을 함께 적용해야 합니다.</div>
+ <div class="footer"><span>권한·변경 관리 원칙</span><span>13</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">13 · IMPLEMENTATION PLAN</div>
+ <h2>작게 시작하고, 검증된 기능부터 <span class="accent">단계적으로 확대</span></h2>
+ <div class="timeline" style="margin-top:3vh">
+  <div class="step"><b>1단계 · 기반</b><p>Open WebUI 배포·LDAP·그룹·개인별 LLM Token 연동</p></div>
+  <div class="step"><b>2단계 · 조회</b><p>K8s·Prometheus·Trino·Oracle·GitLab read-only Tool</p></div>
+  <div class="step"><b>3단계 · 신뢰성</b><p>운영 Skill·Pipe·성공 조건·검증 루프</p></div>
+  <div class="step"><b>4단계 · 업무 연결</b><p>문의 분석·배정 제안·내 업무함·상태 관리</p></div>
+  <div class="step"><b>5단계 · 제한적 실행</b><p>Iceberg 관리 등 승인된 운영 작업 확대</p></div>
+ </div>
+ <div class="grid g2" style="margin-top:3vh">
+  <div class="card"><h3>초기 범위에 포함</h3><ul><li>Open WebUI 단일 진입점</li><li>LDAP 및 역할별 접근 제어</li><li>시스템 조회·장애 분석·운영 지식</li><li>관리자 승인형 개발 업무 배정</li></ul></div>
+  <div class="card"><h3>초기 범위에서 제외</h3><ul><li>Agent가 직접 코드 수정·Commit·Push</li><li>Jenkins 빌드·배포 자동화</li><li>Oracle 데이터 변경</li><li>무제한 운영 명령 실행</li></ul></div>
+ </div>
+ <div class="footer"><span>단계별 추진 계획</span><span>14</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">14 · EXPECTED OUTCOMES</div>
+ <h2>기대 효과: 운영 효율, 분석 신뢰성,<br><span class="accent">업무 전달의 연속성</span></h2>
+ <div class="grid g3" style="margin-top:3vh">
+  <div class="card"><div class="metric">통합</div><h3>정보 접근 단순화</h3><p>여러 시스템을 오가던 조회·확인 과정을 자연어 기반 단일 창구로 통합.</p></div>
+  <div class="card"><div class="metric">검증</div><h3>분석 신뢰성 향상</h3><p>필수 단계와 성공 조건, 근거 검증, 실패 시 중단으로 잘못된 단정을 억제.</p></div>
+  <div class="card"><div class="metric">연결</div><h3>문의에서 개발까지</h3><p>관리자 검토와 승인형 배정으로 현업 문의의 맥락을 개발 업무에 전달.</p></div>
+ </div>
+ <div class="rule"></div>
+ <h3>성과 측정 지표 예시</h3>
+ <div class="grid g4">
+  <div class="dbox"><b>점검 소요시간</b><p>도입 전·후 비교</p></div>
+  <div class="dbox"><b>장애 분석 리드타임</b><p>접수~원인 보고</p></div>
+  <div class="dbox"><b>근거 포함 응답률</b><p>필수 근거 충족 비율</p></div>
+  <div class="dbox"><b>업무 전달 누락률</b><p>문의~배정 추적</p></div>
+ </div>
+ <div class="footer"><span>기대 효과 및 KPI</span><span>15</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">15 · DECISION</div>
+ <h2>요청 사항</h2>
+ <p class="lead">Open WebUI를 중심으로 OES 운영 정보와 업무 흐름을 연결하는 AI 운영 플랫폼 구축을 추진합니다.</p>
+ <div class="grid g2" style="margin-top:3vh">
+  <div class="card"><span class="tag">의사결정 요청</span><h3>추진 범위 및 권한 체계 확정</h3><ul><li>LDAP 그룹과 사용자 역할 구분</li><li>조회 대상 시스템 및 계정 권한 협의</li><li>Iceberg 변경 가능 범위 정의</li><li>업무 배정·상태 관리 운영 방식 확정</li></ul></div>
+  <div class="card"><span class="tag">선행 검토</span><h3>기술·보안 검증</h3><ul><li>Open WebUI 버전 및 LDAP 기능 검증</li><li>개인별 LLM Token Gateway 연동</li><li>Tool/Pipe 실행 권한 및 감사 로그</li><li>내부 DB 확장·백업·업그레이드 호환성</li></ul></div>
+ </div>
+ <div class="callout" style="margin-top:3vh;font-size:clamp(16px,1.5vw,22px)"><b>최종 목표</b><br>운영 담당자의 반복 업무를 줄이고, 서비스 관계자가 필요한 정보를 스스로 확인하며, 검증된 분석 결과가 실제 개선 업무로 이어지는 운영 체계를 만듭니다.</div>
+ <div class="footer"><span>Open WebUI 기반 OES 운영 AI Agent 구축 제안</span><span>16</span></div>
+</section>
+
+<section class="slide">
+ <div class="kicker">APPENDIX · DESIGN NOTES</div>
+ <h2>구현 시 확인할 기술적 전제</h2>
+ <div class="grid g2" style="margin-top:2vh">
+  <div class="card"><h3>Open WebUI 기능 활용</h3><ul><li>LDAP 인증 및 RBAC·Groups</li><li>Tools: Python 기반 시스템 API 연동</li><li>Skills: Markdown 기반 업무 절차</li><li>Pipe: 다단계 실행·흐름 통제</li><li>Native Tool Calling: 모델의 다중 Tool 호출</li></ul></div>
+  <div class="card"><h3>검증이 필요한 확장 영역</h3><ul><li>개인별 LLM Token은 Gateway 매핑 필요</li><li>업무 관리 화면·데이터 모델은 커스텀 구현</li><li>Open WebUI DB 직접 확장은 버전 호환성 검증 필요</li><li>실행 권한은 Tool 내부와 시스템 RBAC 양쪽에서 검사</li><li>장기 실행·고가용성 요구 시 별도 서비스 분리 재검토</li></ul></div>
+ </div>
+ <h3 style="margin-top:2.5vh">공식 문서 참고</h3>
+ <ul style="color:#b7c8db;line-height:1.8;font-size:12px">
+  <li><a href="https://docs.openwebui.com/features/authentication-access/" target="_blank" style="color:#75dbe8">Authentication & Access / LDAP / RBAC</a></li>
+  <li><a href="https://docs.openwebui.com/features/extensibility/plugin/tools/" target="_blank" style="color:#75dbe8">Tools & Native Tool Calling</a></li>
+  <li><a href="https://docs.openwebui.com/features/workspace/skills/" target="_blank" style="color:#75dbe8">Skills</a></li>
+  <li><a href="https://docs.openwebui.com/features/extensibility/plugin/functions/" target="_blank" style="color:#75dbe8">Functions / Pipes / Filters / Actions</a></li>
+  <li><a href="https://docs.openwebui.com/reference/database-schema/" target="_blank" style="color:#75dbe8">Database Schema (contributed guide; unsupported customization)</a></li>
+ </ul>
+ <p class="smallnote" style="margin-top:auto">자료 기준일: 2026-12-09 · Open WebUI 기능은 배포 버전에 따라 차이가 있을 수 있으므로 실제 설치 버전 기준으로 PoC 및 보안 검증 필요.</p>
+ <div class="footer"><span>참고 및 기술 전제</span><span>17</span></div>
+</section>
+
+</main>
+<div class="nav">
+ <button onclick="prev()">이전</button><span id="counter">1 / 17</span><button onclick="next()">다음</button>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let idx=0;
+function show(n){idx=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===idx));document.getElementById('counter').textContent=(idx+1)+' / '+slides.length;document.getElementById('progress').style.width=((idx+1)/slides.length*100)+'%';}
+function next(){show(idx+1)}function prev(){show(idx-1)}
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1)});
+let sx=0;document.addEventListener('touchstart',e=>sx=e.changedTouches[0].screenX,{passive:true});document.addEventListener('touchend',e=>{let dx=e.changedTouches[0].screenX-sx;if(Math.abs(dx)>70){dx<0?next():prev()}},{passive:true});
+show(0);
+</script>
+</body>
+</html>
