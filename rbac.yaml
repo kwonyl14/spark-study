@@ -1,0 +1,51 @@
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openwebui-reader
+  namespace: app-smartbig
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: openwebui-readonly
+  namespace: app-smartbig
+rules:
+  # Pod 조회 및 로그 조회
+  - apiGroups: [""]
+    resources:
+      - pods
+      - pods/log
+      - events
+    verbs: ["get", "list", "watch"]
+
+  # Deployment, ReplicaSet 등 조회
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+      - replicasets
+      - statefulsets
+      - daemonsets
+    verbs: ["get", "list", "watch"]
+
+  # Job, CronJob 조회
+  - apiGroups: ["batch"]
+    resources:
+      - jobs
+      - cronjobs
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: openwebui-readonly-binding
+  namespace: app-smartbig
+subjects:
+  - kind: ServiceAccount
+    name: openwebui-reader
+    namespace: app-smartbig
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: openwebui-readonly
