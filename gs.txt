@@ -1,0 +1,10 @@
+프레임워크: Spring Boot, Spring Data JPA, Apache Spark, Spark Structured Streaming
+빅데이터 플랫폼: Hadoop, HDFS, YARN, MapReduce, Hive, Hive Metastore, Apache Kafka, Apache Iceberg
+데이터 처리 및 쿼리 엔진: Spark SQL, Trino, Presto, Impala
+데이터베이스 및 스토리지: Oracle, Redis, Redis Cluster, MinIO, S3
+미들웨어 및 라이브러리: Predixy, Lettuce, Jedis, Kafka Consumer
+워크플로우 및 오케스트레이션: Apache Airflow, Spark Operator, KEDA
+컨테이너 및 인프라: Kubernetes, Docker, Linux
+CI/CD 및 형상관리: Jenkins, Git
+모니터링 및 로깅: Prometheus, Grafana
+AI 및 자동화: LLM API, Open WebUI, AI Agent, Tool Calling, Claude Code
