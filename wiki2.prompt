@@ -1,0 +1,88 @@
+기존에 전달한 OES Wiki 설계 요구사항에 추가 및 수정할 내용이 있어. 현재 진행 중인 설계를 중단하거나 처음부터 다시 작성하지 말고, 아래 내용을 기존 설계에 반영해 줘.
+
+1. Wiki 저장소 구조 변경
+
+별도의 GitLab Wiki 기능이나 Wiki Repository를 사용하지 않는다.
+
+기존 OES 프로젝트의 GitLab Repository를 그대로 사용하고, Repository 루트에 "wiki/" 디렉터리를 만들어 그 하위에서 모든 Wiki 문서를 관리한다.
+
+예시:
+
+oes/
+├── src/
+├── pom.xml
+├── README.md
+├── 기타 기존 프로젝트 파일
+└── wiki/
+    ├── README.md
+    ├── INDEX.md
+    ├── CHANGELOG.md
+    ├── system/
+    ├── architecture/
+    ├── decisions/
+    ├── operations/
+    ├── incidents/
+    ├── knowledge/
+    ├── sources/
+    ├── questions/
+    └── raw/
+
+기존에 제안한 문서 분류와 지식 관리 정책은 유지하되, 실제 저장 위치만 기존 Repository 내부의 "wiki/" 하위로 변경한다.
+
+2. Repository 접근 권한 및 Tool 제한
+
+가장 중요한 요구사항이다.
+
+- 기존 OES Repository 전체 파일은 읽기 가능해야 한다.
+- 파일 생성 및 수정은 오직 "wiki/" 하위에서만 허용한다.
+- "src/", "pom.xml" 등 Wiki 외부의 모든 파일은 읽기 전용이어야 한다.
+- Git Commit, Push, Merge 등을 수행하는 별도 Tool은 제공하지 않는다.
+- 파일 삭제 기능은 초기 구현에서 제외한다.
+
+이 제한은 LLM의 시스템 프롬프트에만 의존하면 안 된다.
+
+Open WebUI에서 제공하는 Wiki 관리 Tool의 Python 코드 내부에서 쓰기 대상 경로를 검증하고, "wiki/" 외부 경로에 대한 쓰기 요청은 무조건 거부하도록 구현해야 한다.
+
+경로 검증 시 다음도 고려한다.
+
+- "../" 경로 우회
+- 절대 경로 접근
+- URL 인코딩 등을 이용한 경로 우회
+- 심볼릭 링크를 통한 외부 경로 접근
+
+3. 구현 방식 검토
+
+기존 OES GitLab Repository에 접근하는 방법을 검토해 줘.
+
+GitLab API를 이용해 Repository 파일을 조회하고 생성·수정하는 방식을 우선 고려하되, 실제 GitLab 버전에서 가능한 인증 방식과 권한 범위를 확인해야 한다.
+
+특히 GitLab API의 쓰기 권한은 Repository 전체에 적용될 수 있으므로, Tool 내부의 경로 검증을 별도의 필수 보안 계층으로 설계해 줘.
+
+또한 GitLab API를 통한 파일 생성·수정이 커밋을 생성하는 동작과 별도 Git Commit/Push 기능은 구분해서 설명해 줘.
+
+4. 기존 설계와의 관계
+
+기존에 논의한 다음 내용은 변경하지 않는다.
+
+- 대화 중 지식 기록 대상 탐지
+- 업무 종료 시 기록 여부 판단
+- OES 프로젝트 관리자의 명시적 기록 요청
+- 일반 지식은 자동 기록
+- 중요한 설계 및 장애 관련 기록은 승인 후 반영
+- 매주 일요일 Wiki 자체 점검
+- Raw 데이터 보존 기간 초기 3개월
+- ADR, Postmortem, Living Documentation 등의 관리 방식
+- Open WebUI 중심의 최소 구성
+- 필요성이 확인되기 전까지 별도 서버나 복잡한 오케스트레이션 도입 지양
+
+5. 요청사항
+
+현재 작성 중인 설계안에 위 내용을 반영하고, 기존 설계에서 GitLab Wiki API를 전제로 작성한 부분이 있다면 기존 Repository의 "wiki/" 디렉터리 기반으로 수정해 줘.
+
+아직 구현을 시작하지 말고 설계 단계에서 반영해 줘.
+
+특히 다음 세 가지는 명확히 답변해 줘.
+
+1. 기존 Repository 전체 읽기 + "wiki/" 하위만 쓰기 가능한 Tool 구조를 어떻게 구현할 것인지?
+2. GitLab API 인증 토큰의 권한과 Tool 내부 경로 제한을 어떻게 분리해서 관리할 것인지?
+3. 별도 Tool 서버 없이 Open WebUI의 기존 Tools 기능만으로 구현 가능한지?
